@@ -52,39 +52,65 @@ flowchart LR
 
 ### What the simulator does with a scene
 
-Stage 02 takes the planned scene and advances it one time step at a time. At every step each pedestrian is pulled towards the current waypoint and pushed by everything around them. The forces are summed, positions and velocities are updated, and the step at which each pedestrian reaches the final goal is recorded.
+Stage 02 takes the planned scene and advances it one time step at a time. Each input below is a separate argument of `example.py` (its type is in italics), and the settings in `example.toml` are split into scene settings and one block per force. At every step each pedestrian is pulled towards the current waypoint and pushed by everything around them. The forces are summed, positions and velocities are updated, and the step at which each pedestrian reaches the final goal is recorded.
 
 ```mermaid
 flowchart TB
     classDef input fill:#fff4d6,stroke:#b8860b,color:#111
+    classDef cfg fill:#fdf0e0,stroke:#c77d1a,color:#111
     classDef step fill:#e8f0fe,stroke:#4c78a8,color:#111
     classDef out fill:#e6f4ea,stroke:#2b9348,color:#111
 
-    S["<b>Scene</b><br/>initial_state · waypoints · obs<br/>start_times · groups · attraction_pairs"]:::input
-    C["<b>example.toml</b><br/>simulation parameters"]:::input
+    subgraph IN["Inputs: scene arrays written in example.py"]
+        direction LR
+        I1["<b>initial_state</b><br/><i>array, one row per pedestrian:<br/>[px, py, vx, vy, gx, gy]</i><br/>start position, start velocity, final goal"]:::input
+        I2["<b>waypoints</b><br/><i>list with one list per pedestrian<br/>of [x, y] points, in passing order</i><br/>intermediate stops before the final goal"]:::input
+        I3["<b>obs</b><br/><i>list of wall lines,<br/>each [x1, x2, y1, y2]</i><br/>walls and obstacles"]:::input
+        I4["<b>start_times</b><br/><i>list of numbers, one per pedestrian<br/>(simulation time units)</i><br/>when each pedestrian starts moving"]:::input
+        I5["<b>groups</b><br/><i>list of lists of pedestrian indices</i><br/>who walks together"]:::input
+        I6["<b>attraction_pairs</b><br/><i>list of [pedestrian, pedestrian,<br/>strength of friendship]</i><br/>acquaintances who are drawn together"]:::input
+    end
+
+    subgraph CF["Settings: example.toml, read once at the start"]
+        direction LR
+        C1["<b>[scene]</b><br/><i>numbers and one on/off switch</i><br/>agent_radius, step_width (time per step),<br/>max_speed_multiplier (speed cap as a multiple<br/>of start speed), enable_group"]:::cfg
+        C2["<b>[desired_force] [social_force]<br/>[obstacle_force]</b><br/><i>numbers per force</i><br/>factor (weight of the force) plus its shape:<br/>relaxation_time, goal_threshold,<br/>lambda_importance, gamma, n, n_prime,<br/>sigma, threshold, fov_phi, out_of_view_factor"]:::cfg
+        C3["<b>[group_coherence_force]<br/>[group_repulsive_force]<br/>[group_gaze_force]<br/>[friend_attraction_force]</b><br/><i>numbers per force</i><br/>factor, threshold, sigma, fov_phi,<br/>out_of_view_factor"]:::cfg
+    end
 
     subgraph LOOP["Repeated for every time step"]
         direction TB
-        W["Update each pedestrian's<br/>current goal (next waypoint)"]:::step
-        F["Sum the forces:<br/>goal attraction, other pedestrians,<br/>walls and obstacles,<br/>group and acquaintance attraction"]:::step
-        U["Update positions and velocities<br/>and record arrival steps"]:::step
-        W --> F --> U
+        W["<b>Choose each pedestrian's current goal</b><br/>next waypoint, then the final goal;<br/>a pedestrian waits until its start time"]:::step
+        subgraph FS["Forces on every pedestrian, summed"]
+            direction LR
+            F1["DesiredForce<br/>pull towards the goal"]:::step
+            F2["SocialForce<br/>avoid other pedestrians"]:::step
+            F3["ObstacleForce<br/>keep away from walls"]:::step
+            F4["FriendAttractionForce<br/>drawn to acquaintances"]:::step
+            F5["Group forces (when enable_group is on):<br/>coherence, repulsion, gaze"]:::step
+        end
+        U["<b>Update positions and velocities</b><br/>and record the arrival step"]:::step
+        W --> FS --> U
     end
 
-    O["<b>agent_trajectories.json</b><br/>step_width and agents:<br/>id, arrival_step, per-frame xy"]:::out
+    O["<b>agent_trajectories.json</b><br/><i>step_width and a list of agents:</i><br/>id, arrival_step (-1 if never arrived),<br/>xy per frame"]:::out
 
-    S --> LOOP
-    C --> LOOP
+    IN --> LOOP
+    CF --> LOOP
     LOOP --> O
+    style IN fill:#fffaf0,stroke:#b8860b
+    style CF fill:#fffaf0,stroke:#c77d1a
     style LOOP fill:#f7f7f7,stroke:#777
+    style FS fill:#ffffff,stroke:#4c78a8
 ```
 
 **Key**
 
-- 🟨 what goes in
+- 🟨 a scene input, with its type in italics
+- 🟧 a settings block from `example.toml`, with its type in italics
 - 🟦 what the simulator does
 - 🟩 what comes out
-- a large titled box repeats once per time step
+- a large titled box groups the boxes inside it; the one titled "Repeated for every time step" runs once per step
 
 ## Quick start (Windows)
 
@@ -127,6 +153,7 @@ Each numbered folder is one stage of the pipeline. Code and data live side by si
 | [`01-path-planning-and-data-preprocessing`](01-path-planning-and-data-preprocessing/) | the Grasshopper definition `获取数据.gh` (groups 01 and 03 share this one file) and the alternative planner in `rout_plan/` with a demo scene and a sample trajectory file | `rout_plan/data_collection.py` exports a scene from Rhino; `rout_plan/rout_plan.py` picks exits, simplifies the path and runs the simulation |
 | [`02-python-social-force-simulation`](02-python-social-force-simulation/) | the modified PySocialForce 1.1.2 package (`pysocialforce/`), the example and its config (`examples/`), tests, animations (`images/`), the upstream paper material and MIT licence, and upstream CI files (`upstream-config/`) | `examples/example.py` runs the simulation and writes the trajectories and the GIF |
 | [`03-simulation-playback-and-spatial-analysis`](03-simulation-playback-and-spatial-analysis/) | `points.json`, the ordered XY points used for path-length analysis | none: read by the Grasshopper definition |
+| [`docs`](docs/) | [`provenance.md`](docs/provenance.md): the full file tree, marking each file as authored here, inherited from PySocialForce, or inherited and modified | none: written by hand |
 | [`CHANGELOG.md`](CHANGELOG.md) | what was done when the repository was archived, and the development history kept from before | none: written by hand |
 
 ## Provenance
@@ -141,5 +168,7 @@ Written for this project rather than inherited:
 - the alternative planner in `01-path-planning-and-data-preprocessing/rout_plan/`;
 - `02-python-social-force-simulation/examples/example.py` and `example.toml`;
 - the sample data: the trajectory files, `scene_demo.json` and `points.json`.
+
+The full file tree, with every file marked as authored here, inherited unchanged, or inherited and modified, is in [`docs/provenance.md`](docs/provenance.md).
 
 The repository was archived from a file snapshot of the original project folder, so the original commit history and the exact dates of individual changes cannot be verified (see [`CHANGELOG.md`](CHANGELOG.md)).

@@ -75,7 +75,7 @@ flowchart TB
         direction LR
         C1["<b>[scene]</b><br/><i>numbers and one on/off switch</i><br/>agent_radius, step_width (time per step),<br/>max_speed_multiplier (speed cap as a multiple<br/>of start speed), enable_group"]:::cfg
         C2["<b>[desired_force] [social_force]<br/>[obstacle_force]</b><br/><i>numbers per force</i><br/>factor (weight of the force) plus its shape:<br/>relaxation_time, goal_threshold,<br/>lambda_importance, gamma, n, n_prime,<br/>sigma, threshold, fov_phi, out_of_view_factor"]:::cfg
-        C3["<b>[group_coherence_force]<br/>[group_repulsive_force]<br/>[group_gaze_force]<br/>[friend_attraction_force]</b><br/><i>numbers per force</i><br/>factor, threshold, sigma, fov_phi,<br/>out_of_view_factor"]:::cfg
+        C3["<b>[group_coherence_force_alt]<br/>[group_repulsive_force]<br/>[group_gaze_force_alt]<br/>[friend_attraction_force]</b><br/><i>numbers per force</i><br/>factor, threshold, sigma, fov_phi,<br/>out_of_view_factor"]:::cfg
     end
 
     subgraph LOOP["Repeated for every time step"]

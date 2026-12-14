@@ -1,5 +1,16 @@
 # 变更日志
 
+## 2026-12-15 · v3
+
+- **Stage 01 and Stage 03 (Grasshopper):** synchronized the updated shared definition (`获取数据.gh`) from the working project, including the latest path-planning and spatial-analysis canvas. Updated the exported ordered XY point list in `points.json`. Grasshopper behavior requires verification in Rhino.
+- **Stage 02 (Python):** replaced the example scene with the latest 20-pedestrian, two-goal scenario, including its initial states, waypoints and obstacle lines. Refreshed the example trajectory JSON and GIF.
+- Changed the final-goal arrival distance to 0.35, retaining the existing 0.2 waypoint and movement tolerances.
+- Retuned the example configuration: social force factor 6, obstacle force factor 2.0, group repulsion threshold 0.3, and the active alternative group coherence/gaze force factors to 22.
+- Kept the portable, script-relative GIF output and repository-relative alternate route-planner entry point from the archived project.
+- Removed an unused configuration import and obsolete commented-out code from the example, simulator, scene and configuration modules. Retained inherited public force classes and their tests.
+- Updated the README configuration diagram and script provenance to reflect the v3 scene and force settings.
+- Verified the Python example through 600 steps: all 20 pedestrians arrived, and every exported XY point and arrival step matched the archived trajectory JSON.
+
 ## 2026-12-09 · 仓库归档
 
 - 按流程图建立阶段 01、02、03 的独立目录。`获取数据.gh` 保留一份，01 和 03 分别使用画布上的同名分组。仓库根目录提供流程、安装和数据交接说明。

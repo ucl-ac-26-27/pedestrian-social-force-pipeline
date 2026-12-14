@@ -1,5 +1,4 @@
 """Config"""
-from pathlib import Path
 from typing import Dict
 import toml
 
@@ -105,6 +104,5 @@ class DefaultConfig(Config):
     """
 
     def __init__(self):
-        # config_dir = Path(__file__).resolve().parent.parent.joinpath("/config")
         # super().__init__(toml.load(config_dir.joinpath(default_config)))
         super().__init__(toml.loads(self.CONFIG))

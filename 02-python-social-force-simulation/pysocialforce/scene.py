@@ -86,9 +86,6 @@ class PedState:
             next_groups = groups
         self.update(next_state, next_groups)
 
-    # def initial_speeds(self):
-    #     return stateutils.speeds(self.ped_states[0])
-
     def desired_directions(self):
         return stateutils.desired_directions(self.state)[0]
 
@@ -117,9 +114,6 @@ class PedState:
 
     def has_group(self):
         return self.groups is not None
-
-    # def get_group_by_idx(self, index: int) -> np.ndarray:
-    #     return self.state[self.groups[index], :]
 
     def which_group(self, index: int) -> int:
         """find group index from ped index"""

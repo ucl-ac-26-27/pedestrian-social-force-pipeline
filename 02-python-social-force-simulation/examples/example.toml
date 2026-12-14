@@ -16,7 +16,7 @@ relaxation_time = 0.5
 
 
 [social_force]
-factor = 3
+factor = 6
 # Moussaid-Helbing 2009
 # relative importance of position vs velocity vector
 lambda_importance = 2.0
@@ -32,22 +32,22 @@ fov_phi = 80
 out_of_view_factor = 0.5
 
 [obstacle_force]
-factor = 3
+factor = 2.0
 # the standard deviation of obstacle force
 sigma = 0.1
 # threshold to trigger this force
 threshold = 0.05
 
-[group_coherence_force]
-factor = 3.0
+[group_coherence_force_alt]
+factor = 22
 
 [group_repulsive_force]
 factor = 1.0
 # threshold to trigger this force
-threshold = 0.55
+threshold = 0.3
 
-[group_gaze_force]
-factor = 4.0
+[group_gaze_force_alt]
+factor = 22
 # fielf of view
 fov_phi = 90.0
 

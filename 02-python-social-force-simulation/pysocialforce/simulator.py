@@ -117,8 +117,6 @@ class Simulator:
             forces.SocialForce(),
             forces.FriendAttractionForce(), #new frieds attraction
             forces.ObstacleForce(),
-            # forces.PedRepulsiveForce(),
-            # forces.SpaceRepulsiveForce(),
         ]
         group_forces = [
             forces.GroupCoherenceForceAlt(),
@@ -172,7 +170,7 @@ class Simulator:
             self.present_mask
             & (self.start_steps <= self.current_step)
             & (self.waypoint_indices >= route_lengths)
-            & (distances <= self.peds.goal_tolerance)
+            & (distances <= 0.35)
         )
         self.arrival_steps[arrived] = self.current_step
         self.peds.state[arrived, 2:4] = 0.0

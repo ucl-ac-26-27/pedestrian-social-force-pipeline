@@ -1,5 +1,11 @@
 # 变更日志
 
+## 2026-12-15 · v4
+
+- Updated the shared Grasshopper definition for stages 01 and 03 with the latest canvas annotations.
+- Refreshed the stage 03 path-analysis export (`points.json`) with the latest ordered XY points.
+
+
 ## 2026-12-15 · v3
 
 - **Stage 01 and Stage 03 (Grasshopper):** synchronized the updated shared definition (`获取数据.gh`) from the working project, including the latest path-planning and spatial-analysis canvas. Updated the exported ordered XY point list in `points.json`. Grasshopper behavior requires verification in Rhino.

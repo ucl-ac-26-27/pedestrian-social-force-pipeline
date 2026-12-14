@@ -1,0 +1,10 @@
+name: pedestrian-sfm
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - "-e ./02-python-social-force-simulation[plot]"
+      - pillow

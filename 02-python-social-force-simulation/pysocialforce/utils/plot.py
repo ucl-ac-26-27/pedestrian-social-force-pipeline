@@ -67,6 +67,7 @@ class SceneVisualizer:
     ):
         self.scene = scene
         self.states, self.group_states = self.scene.get_states()
+        # Adapted from PySocialForce: use per-frame presence to hide pedestrians after arrival.
         self.presence = self.scene.get_presence_history()
         self.cmap = cmap
         self.agent_colors = agent_colors if agent_colors is not None and len(agent_colors) else None

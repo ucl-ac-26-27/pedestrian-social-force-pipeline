@@ -36,6 +36,8 @@ def test_desired_force(generate_scene):
 
 def test_social_force(generate_scene):
     scene, config = generate_scene
+    # The upstream reference values assume equal weighting in every direction.
+    config.config["social_force"]["out_of_view_factor"] = 1.0
     f = forces.SocialForce()
     f.init(scene, config)
     f.factor = 1.0

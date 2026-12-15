@@ -20,11 +20,14 @@ The upstream status of each file was checked by comparing it with the upstream r
 pedestrian-social-force-pipeline/
 ├── .gitignore                                          Authored
 ├── CHANGELOG.md                                        Authored
+├── environment.yml                                     Authored (Conda environment)
+├── quickstart.md                                       Authored (setup and playback instructions)
 ├── README.md                                           Authored (rewritten in English for v2, with Claude)
 ├── docs/
 │   └── provenance.md                                   Authored (this file, written with Claude)
 ├── 01-path-planning-and-data-preprocessing/
-│   ├── 获取数据.gh                                      Authored (Grasshopper definition; groups 01 and 03)
+│   ├── Residential.3dm                                 Sample Rhino model referenced by the Grasshopper definition
+│   ├── 获取数据.gh                                      Authored (Grasshopper definition for groups 01 and 03)
 │   └── rout_plan/
 │       ├── data_collection.py                          Authored
 │       ├── rout_plan.py                                Authored (calls the modified pysocialforce)
@@ -64,8 +67,9 @@ pedestrian-social-force-pipeline/
 │   │       ├── plot.py                                 Inherited, modified (see table below)
 │   │       └── stateutils.py                           Inherited
 │   ├── tests/
+│   │   ├── test_evacuation.py                          Authored (project regression tests)
 │   │   ├── test_fieldofview.py                         Inherited
-│   │   ├── test_forces.py                              Inherited
+│   │   ├── test_forces.py                              Inherited, modified (see table below)
 │   │   ├── test_pedped_interaction.py                  Inherited
 │   │   ├── test_pedpedspace_interaction.py             Inherited
 │   │   ├── test_scenarios_groups.py                    Inherited
@@ -75,7 +79,7 @@ pedestrian-social-force-pipeline/
 │       ├── .travis.yml                                 Moved (upstream's .travis.yml)
 │       └── python-publish.yml                          Moved (upstream's .github/workflows/python-publish.yml)
 └── 03-simulation-playback-and-spatial-analysis/
-    └── points.json                                     Authored (XY points exported from Grasshopper for the path-length analysis)
+    └── points.json                                     Generated (XY points exported by Grasshopper for path analysis)
 ```
 
 ## Modified scripts
@@ -91,10 +95,11 @@ Every script that started as a PySocialForce file and was changed here. Paths ar
 | `pysocialforce/utils/plot.py` | `pysocialforce/utils/plot.py` | The animation draws only the pedestrians who are present in each frame, and trails and group outlines stop when a pedestrian leaves. Added a check that `agent_colors` matches the number of pedestrians, and fixed the plot axes to x 0 to 15 and y 0 to 21 so every frame has the same view. Removed the upstream code that built the pedestrian and group shapes from every pedestrian each frame. |
 | `examples/example.py` | `examples/example.py` | Replaced the 3-pedestrian demo with this project's scene: 20 pedestrians in `initial_state`, their `waypoints`, the wall lines `obs`, and empty `groups` and `attraction_pairs`, with zero departure times. Runs 600 steps, writes `agent_trajectories.json` (step width, then per pedestrian the id, arrival step and xy per frame), and writes the GIF through the Pillow writer to a path relative to the script. |
 | `examples/example.toml` | `examples/example.toml` | Retuned values: `agent_radius` 0.35 to 0.23, added `step_width` 0.1, `[desired_force]` factor 1.0 to 2.0, `[social_force]` factor 5.1 to 6, `[obstacle_force]` factor 10.0 to 2.0, `sigma` 0.2 to 0.1 and `threshold` 3.0 to 0.05. Added `fov_phi` and `out_of_view_factor` to `[social_force]`, a new `[friend_attraction_force]` block, and renamed the alternative group coherence and gaze blocks to match the force class names (factor 22); group repulsion threshold is 0.3. |
+| `tests/test_forces.py` | `tests/test_forces.py` | Set `out_of_view_factor` to 1.0 only in `test_social_force` to preserve the original expected values and scene. |
 
 ## Notes
 
-- **Tests were not updated.** The inherited tests are the upstream tests. Several modified files (`forces.py`, `scene.py`, `simulator.py`) have changed behaviour since, so these tests have not been confirmed to pass against the modified code.
+- **Project tests.** `tests/test_evacuation.py` adds 11 cases for acquaintance attraction, field of view, wall occlusion, departure times, waypoint changes and removal at exits. See [Run the Python tests](../README.md#run-the-python-tests).
 - **Unused inherited code.** `PedRepulsiveForce`, `SpaceRepulsiveForce` and `GoalAttractiveForce` in `forces.py` are inherited and are not in the default force set built by `Simulator.make_forces()`.
 - **Licence.** The MIT licence in `02-python-social-force-simulation/LICENSE` covers the inherited PySocialForce code and must be kept with it. No licence has been set for the rest of the repository.
 - **How this was checked.** Inherited, modified and new status comes from a file-by-file comparison with upstream commit `8c81cd1` (release 1.1.2). The original development history was lost when the project was archived from a file snapshot (see [`../CHANGELOG.md`](../CHANGELOG.md)), so "Authored" for the Grasshopper file, the `rout_plan/` scripts and the sample data rests on the changelog and on those files having no upstream counterpart, not on commit history. Please correct any entry that is wrong.

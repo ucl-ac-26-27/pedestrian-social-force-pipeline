@@ -60,6 +60,7 @@ class Simulator:
         self.scene_config = self.config.sub_config("scene")
         step_width = self.scene_config("step_width", 0.4)
 
+        # Added in this project: schedule departures and default missing times to zero.
         self.start_times = np.zeros(state.shape[0], dtype=float)
         if start_times is not None:
             # Unspecified trailing entries and explicit None entries start at time zero.
@@ -118,6 +119,7 @@ class Simulator:
             forces.FriendAttractionForce(), #new frieds attraction
             forces.ObstacleForce(),
         ]
+        # Upstream (PySocialForce): reuse the three group interaction terms.
         group_forces = [
             forces.GroupCoherenceForceAlt(),
             forces.GroupRepulsiveForce(),
@@ -162,6 +164,7 @@ class Simulator:
         frames = np.arange(len(self.peds.ped_states))[:, None]
         return self.present_mask | (frames < self.arrival_steps)
 
+    # Added in this project: record exit arrivals while retaining pedestrian IDs and history.
     def _mark_arrivals(self):
         """只有走完中转点并到达最终目标的行人才离场。"""
         route_lengths = np.array([len(route) for route in self.waypoints], dtype=int)
@@ -176,6 +179,7 @@ class Simulator:
         self.peds.state[arrived, 2:4] = 0.0
         self.peds.ped_states[-1][arrived, 2:4] = 0.0
 
+    # Added in this project: switch from the current waypoint to the next target.
     def advance_waypoints(self):
         """行人到达中间点后，将临时目标切换到下一个点。"""
         positions = self.peds.pos()

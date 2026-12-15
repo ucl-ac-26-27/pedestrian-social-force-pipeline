@@ -12,6 +12,7 @@ class PedState:
     def __init__(self, state, groups, config):
         self.default_tau = config("tau", 0.5)
         self.step_width = config("step_width", 0.4)
+        # Adapted from PySocialForce: read the pedestrian radius from the scene configuration.
         self.agent_radius = config("agent_radius", 0.35)
         self.goal_tolerance = 0.2
         self.max_speed_multiplier = config("max_speed_multiplier", 1.3)
@@ -138,7 +139,7 @@ class EnvState:
     @obstacles.setter
     def obstacles(self, obstacles):
         """Input an list of (startx, endx, starty, endy) as start and end of a line"""
-        # Keep exact wall endpoints for line-of-sight checks, independent of sampling.
+        # Added in this project: retain exact wall endpoints for line-of-sight checks.
         self.segments = [] if obstacles is None else [tuple(wall) for wall in obstacles]
         if obstacles is None:
             self._obstacles = []
@@ -154,6 +155,7 @@ class EnvState:
                 self._obstacles.append(line)
 
 
+    # Added in this project: test the sightline against the original wall segments.
     def is_line_blocked(self, a, b):
         """Return whether sight segment AB touches or crosses any wall in XY."""
         eps = 1e-9

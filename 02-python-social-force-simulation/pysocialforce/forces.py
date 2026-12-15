@@ -35,6 +35,7 @@ class Force(ABC):
         self.scene = scene
         self.peds = self.scene.peds
 
+    # Added in this project: exclude departed members from upstream group interactions.
     def interaction_groups(self):
         present = self.scene.present_mask
         for group in self.peds.groups:
@@ -223,6 +224,7 @@ class GroupGazeForceAlt(Force):
         return forces * self.factor
 
 
+# Upstream (PySocialForce): steer each pedestrian towards the current target.
 class DesiredForce(Force):
     """Calculates the force between this agent and the next assigned waypoint.
     If the waypoint has been reached, the next waypoint in the list will be
@@ -288,6 +290,7 @@ class SocialForce(Force):
 
         force = force_velocity + force_angle  # n*(n-1) x 2
 
+        # Adapted from PySocialForce: weight the pair force by the observer's field of view.
         # Use desired heading and the direction from observer to target.
         pair_vectors = positions[None, :, :] - positions[:, None, :]
         fov = FieldOfView(
@@ -298,12 +301,13 @@ class SocialForce(Force):
         # Match each_diff's row order, excluding self-interactions.
         pair_mask = ~np.eye(count, dtype=bool)
         force *= view_weights[pair_mask].reshape(-1, 1)
-        # Walls block pedestrian interactions in both directions.
+        # Added in this project: suppress repulsion for pairs separated by walls.
         visible = self.scene.env.line_of_sight_mask(positions)
         force[~visible[pair_mask]] = 0.0
         result[present] = np.sum(force.reshape((count, -1, 2)), axis=1)
         return result * self.factor
 
+# Added in this project: model distance-dependent attraction between familiar pedestrians.
 class FriendAttractionForce(Force):
     """Attraction between familiar pedestrian pairs."""
 
@@ -344,6 +348,7 @@ class FriendAttractionForce(Force):
 
         return result * self.factor
 
+# Upstream (PySocialForce): calculate repulsion from sampled obstacle points.
 class ObstacleForce(Force):
     """Calculates the force between this agent and the nearest obstacle in this
     scene.

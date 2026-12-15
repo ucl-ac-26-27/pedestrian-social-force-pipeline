@@ -11,6 +11,7 @@ class FieldOfView(object):
     """
 
     def __init__(self, phi=None, out_of_view_factor=None):
+        # Adapted from PySocialForce: keep explicit zero values when applying defaults.
         phi = 100.0 if phi is None else phi
         out_of_view_factor = 0.5 if out_of_view_factor is None else out_of_view_factor
         self.cosphi = np.cos(phi / 180.0 * np.pi)

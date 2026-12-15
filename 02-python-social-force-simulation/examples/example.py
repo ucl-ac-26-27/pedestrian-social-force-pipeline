@@ -53,6 +53,7 @@ if __name__ == "__main__":
     # Run the simulation for 600 steps.
     s.step(600)
 
+    # Added in this project: export each pedestrian's trajectory through arrival for Grasshopper.
     states, _ = s.get_states()
     data = {"step_width": float(s.peds.step_width), "agents": []}
 

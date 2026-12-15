@@ -114,7 +114,7 @@ flowchart TB
 
 ## Quick start (Windows)
 
-The Python example runs on its own. Python 3.12 and PowerShell are recommended. Stages 01 and 03 also need Rhino 8 with Grasshopper. If the definition uses Rhino document references, open the original model or point it at your own geometry.
+The Python example runs on its own with Python 3.12. Stages 01 and 03 use Rhino 8 with Grasshopper. See the [quick start guide](quickstart.md) for Conda setup and playback instructions.
 
 Run from the repository root, using the project's own copy of PySocialForce.
 
@@ -124,15 +124,28 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe .\02-python-social-force-simulation\examples\example.py
 ```
 
-The example runs the scene built into the file for 600 steps and updates `02-python-social-force-simulation/examples/agent_trajectories.json` and `02-python-social-force-simulation/images/example.gif`. The repository ships a finished sample of both, so you can look at the trajectories and the animation straight away.
+The example runs the residential scene for 600 steps and writes [agent_trajectories.json](02-python-social-force-simulation/examples/agent_trajectories.json) for Grasshopper. You can also replay the included JSON without running Python. The bundled GIF shows an earlier scene.
+
+### Replay the included residential scene
+
+Open [Residential.3dm](01-path-planning-and-data-preprocessing/Residential.3dm) in Rhino 8, then open [获取数据.gh](01-path-planning-and-data-preprocessing/获取数据.gh) in Grasshopper in the same Rhino session. The sample contains 20 pedestrians and three exits.
+
+| Grasshopper group | Trigger interval | What it does |
+| --- | --- | --- |
+| **3.1 Trajectory JSON Import** | 5,000 ms | Rereads the trajectory file every five seconds while enabled, even if the file has not changed. |
+| **3.2 Simulation Playback** | 20 ms | Advances the frame counter. This Trigger is disabled in the saved definition. Right-click it and select **Enabled** to start playback. |
+
+The two controls work independently. Reloading the JSON keeps the current frame counter. See [playback and refresh instructions](quickstart.md#3-open-the-results-in-grasshopper) to restart a run or load new data manually.
+
+Keep the three numbered folders together. Grasshopper locates both JSON files relative to the saved definition. The analysis component overwrites [points.json](03-simulation-playback-and-spatial-analysis/points.json) when it exports the selected path.
 
 ### Using your own Rhino scene
 
-1. Prepare simplified plan geometry in Rhino and open [获取数据.gh](01-path-planning-and-data-preprocessing/获取数据.gh). In group 01, build the grid, snap the starts and exits to it, find the shortest path, optimize the path and prepare the arrays for export.
+1. Prepare simplified plan geometry in Rhino and open [获取数据.gh](01-path-planning-and-data-preprocessing/获取数据.gh). Reassign the referenced geometry in group 01 to your own obstacles and boundary curves. Set the pedestrian starts and exits, build the grid, snap the endpoints, find and simplify the routes, then collect the arrays in **1.5**.
 2. Paste the group 01 output into `initial_state`, `waypoints` and `obs` in `example.py`. Each row of the initial state is `[px, py, vx, vy, gx, gy]`. Waypoints are XY pairs per pedestrian, in the order they are passed. Each wall line is a row `[x1, x2, y1, y2]`. Optionally set `start_times`, `groups` and `attraction_pairs`, and change the simulation parameters in `example.toml`. Use the same length and time units for positions, velocities, obstacle lines and parameters.
 3. Run `example.py`. The simulator updates the goals step by step, sums the forces, updates positions and velocities and records arrival steps. The exported object has `step_width` and `agents`. Each agent has an `id`, an `arrival_step` and a per-frame `xy` list. For agents that arrive, the points stop at the arrival frame; for agents that do not, `arrival_step` is `-1`.
-4. In group 03 of the same Grasshopper definition, point the `File Path` of the trajectory reader at the `agent_trajectories.json` from step 3. Then work through 03.1 import, 03.2 playback, 03.3 path reconstruction and optimization, and 03.4 path analysis. If the canvas does not refresh after the file changes, recompute the definition.
-5. [points.json](03-simulation-playback-and-spatial-analysis/points.json) is one export used for the path-length analysis: an ordered list of XY points. The original polyline length is the sum of Euclidean distances between consecutive points, in the units of the exported coordinates. Measuring on the original points avoids the effect that rebuilt curves have on length.
+4. Once Python writes the new JSON, let the **3.1** Trigger reload it or choose **Solution → Recompute** (`F5`). Reset the frame counter in **3.2** before replaying a new run. Use **3.3** for path reconstruction and **3.4** for path analysis.
+5. The analysis component exports the selected path to [points.json](03-simulation-playback-and-spatial-analysis/points.json) as an ordered list of XY points. To measure the original polyline, sum the Euclidean distances between consecutive points before rebuilding the curve.
 
 ### Alternative entry point
 
@@ -146,19 +159,32 @@ The example runs the scene built into the file for 600 steps and updates `02-pyt
 
 ## The folders
 
-Each numbered folder is one stage of the pipeline. Code and data live side by side inside a stage, and the stages exchange only files.
+Each numbered folder holds one stage of the pipeline. Copy the scene arrays from Grasshopper into Python, then load the simulation results back into Grasshopper through JSON.
 
 | Folder | Holds | Scripts that make or run it |
 | --- | --- | --- |
-| [`01-path-planning-and-data-preprocessing`](01-path-planning-and-data-preprocessing/) | the Grasshopper definition `获取数据.gh` (groups 01 and 03 share this one file) and the alternative planner in `rout_plan/` with a demo scene and a sample trajectory file | `rout_plan/data_collection.py` exports a scene from Rhino; `rout_plan/rout_plan.py` picks exits, simplifies the path and runs the simulation |
+| [`01-path-planning-and-data-preprocessing`](01-path-planning-and-data-preprocessing/) | the Rhino model `Residential.3dm`, the shared Grasshopper definition `获取数据.gh` (groups 01 and 03) and the alternative planner in `rout_plan/` with a demo scene and a sample trajectory file | `rout_plan/data_collection.py` exports a scene from Rhino; `rout_plan/rout_plan.py` picks exits, simplifies the path and runs the simulation |
 | [`02-python-social-force-simulation`](02-python-social-force-simulation/) | the modified PySocialForce 1.1.2 package (`pysocialforce/`), the example and its config (`examples/`), tests, animations (`images/`), the upstream paper material and MIT licence, and upstream CI files (`upstream-config/`) | `examples/example.py` runs the simulation and writes the trajectories and the GIF |
-| [`03-simulation-playback-and-spatial-analysis`](03-simulation-playback-and-spatial-analysis/) | `points.json`, the ordered XY points used for path-length analysis | none: read by the Grasshopper definition |
+| [`03-simulation-playback-and-spatial-analysis`](03-simulation-playback-and-spatial-analysis/) | `points.json`, the ordered XY points used for path-length analysis | Group 03 of `获取数据.gh` writes this file |
 | [`docs`](docs/) | [`provenance.md`](docs/provenance.md): the full file tree, marking each file as authored here, inherited from PySocialForce, or inherited and modified | none: written by hand |
-| [`CHANGELOG.md`](CHANGELOG.md) | what was done when the repository was archived, and the development history kept from before | none: written by hand |
+| [`CHANGELOG.md`](CHANGELOG.md) | changes by version, including the residential example and the Grasshopper playback controls | updated with each version |
+
+## Run the Python tests
+
+With the project environment active, run these commands from the repository root. The scenario tests write plots to the simulation folder’s `images/` directory.
+
+```sh
+python -m pip install pytest
+cd 02-python-social-force-simulation
+python -m pytest -q tests
+cd ..
+```
+
+The suite includes 18 upstream cases and 11 [project cases](02-python-social-force-simulation/tests/test_evacuation.py). The original [social force test](02-python-social-force-simulation/tests/test_forces.py) disables field-of-view attenuation only for its baseline comparison. The project tests cover attraction, field of view, walls and doorways, departure times, waypoints and exit behaviour.
 
 ## Provenance
 
-The simulation core is a modified copy of [PySocialForce](https://github.com/yuxiang-gao/PySocialForce) (Yuxiang Gao, MIT licence, version 1.1.2), kept in `02-python-social-force-simulation/`. Its licence text, package configuration, tests, paper material and upstream CI files are carried along unchanged in place. The licence is [`02-python-social-force-simulation/LICENSE`](02-python-social-force-simulation/LICENSE).
+The simulation core is a modified copy of [PySocialForce](https://github.com/yuxiang-gao/PySocialForce) (Yuxiang Gao, MIT licence, version 1.1.2), kept in `02-python-social-force-simulation/`. Its licence text, package configuration, paper material and upstream CI files are carried along unchanged in place. The licence is [`02-python-social-force-simulation/LICENSE`](02-python-social-force-simulation/LICENSE).
 
 What was added or changed on top of it for this project is described in [`CHANGELOG.md`](CHANGELOG.md): scene configuration and staggered start times, waypoint-by-waypoint goals, acquaintance attraction, field-of-view decay and wall occlusion, trajectory export and the GIF animation. The default force set is assembled by `Simulator.make_forces()`; the older `PedRepulsiveForce` and `SpaceRepulsiveForce` classes are kept but are not part of it.
 

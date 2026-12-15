@@ -1,5 +1,19 @@
 # 变更日志
 
+## 2026-12-15 · v6
+
+- Added `Residential.3dm` alongside `获取数据.gh`. All 99 curve references used by the three direct geometry inputs match objects in the model.
+- Updated the Python example and trajectory JSON for a residential plan with 20 pedestrians and three exits. A 600-step rerun reproduced the saved trajectories and arrival steps for all 20 pedestrians.
+- Made the Grasshopper trajectory import and `points.json` export relative to the saved definition. Updated the path analysis sample.
+- Added a 5,000 ms Trigger for reloading trajectories in 3.1. The separate 20 ms playback Trigger in 3.2 is saved disabled.
+- Preserved the upstream social force reference values by disabling field-of-view attenuation only in that baseline test. Added 11 regression cases covering attraction, visibility, walls, departure times, waypoints and exits. All 29 Python tests passed.
+- Updated the setup guide, file inventory and playback instructions.
+
+## 2026-12-15 · v5
+
+- Added a Code Attribution section to the README identifying upstream PySocialForce code, project adaptations and new features.
+- Annotated six Python files covering simulation steps, forces, field of view, scene updates, trajectory export and animation. The annotations left simulation behaviour unchanged.
+
 ## 2026-12-15 · v4
 
 - Updated the shared Grasshopper definition for stages 01 and 03 with the latest canvas annotations.

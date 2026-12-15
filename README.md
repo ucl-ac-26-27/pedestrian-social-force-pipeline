@@ -162,13 +162,25 @@ The simulation core is a modified copy of [PySocialForce](https://github.com/yux
 
 What was added or changed on top of it for this project is described in [`CHANGELOG.md`](CHANGELOG.md): scene configuration and staggered start times, waypoint-by-waypoint goals, acquaintance attraction, field-of-view decay and wall occlusion, trajectory export and the GIF animation. The default force set is assembled by `Simulator.make_forces()`; the older `PedRepulsiveForce` and `SpaceRepulsiveForce` classes are kept but are not part of it.
 
-Written for this project rather than inherited:
-
-- the Grasshopper definition `获取数据.gh` (stage 01 route planning and stage 03 playback and analysis);
-- the alternative planner in `01-path-planning-and-data-preprocessing/rout_plan/`;
-- `02-python-social-force-simulation/examples/example.py` and `example.toml`;
-- the sample data: the trajectory files, `scene_demo.json` and `points.json`.
+The Grasshopper definition `获取数据.gh`, the alternative planner in `01-path-planning-and-data-preprocessing/rout_plan/`, and the sample data were created for this project. The Python example and its configuration were adapted from the upstream examples to run the project scene.
 
 The full file tree, with every file marked as authored here, inherited unchanged, or inherited and modified, is in [`docs/provenance.md`](docs/provenance.md).
 
 The repository was archived from a file snapshot of the original project folder, so the original commit history and the exact dates of individual changes cannot be verified (see [`CHANGELOG.md`](CHANGELOG.md)).
+
+## Code Attribution
+
+The table identifies the source of the Python features. The source comments use **Upstream (PySocialForce)**, **Adapted from PySocialForce** and **Added in this project** at the relevant implementations.
+
+| Source | Feature | Code |
+| --- | --- | --- |
+| Upstream | PySocialForce provides the goal-directed and obstacle repulsion forces. | [`forces.py`](02-python-social-force-simulation/pysocialforce/forces.py) |
+| Adapted from upstream | The pedestrian repulsion calculation now uses field-of-view weights and suppresses interactions when a wall blocks the sightline. | [`forces.py`](02-python-social-force-simulation/pysocialforce/forces.py), [`fieldofview.py`](02-python-social-force-simulation/pysocialforce/fieldofview.py) |
+| Adapted from upstream | PySocialForce provides the group cohesion, group repulsion and group gaze terms. The project filters out departed pedestrians before calculating these interactions. | [`forces.py`](02-python-social-force-simulation/pysocialforce/forces.py), [`simulator.py`](02-python-social-force-simulation/pysocialforce/simulator.py) |
+| Added in this project | `FriendAttractionForce` models attraction between specified acquaintances. The force depends on familiarity, distance and field of view, and is suppressed by walls. | [`forces.py`](02-python-social-force-simulation/pysocialforce/forces.py) |
+| Added in this project | Wall intersection checks use the original line segments to detect blocked sightlines for pedestrian repulsion and acquaintance attraction. | [`scene.py`](02-python-social-force-simulation/pysocialforce/scene.py) |
+| Added in this project | Pedestrians can depart at different times, follow the waypoints supplied by Grasshopper and leave the simulation after reaching their final goal. | [`simulator.py`](02-python-social-force-simulation/pysocialforce/simulator.py) |
+| Added in this project | The simulation example exports the time step, pedestrian IDs, arrival steps and per-frame XY coordinates for playback in Grasshopper. | [`example.py`](02-python-social-force-simulation/examples/example.py) |
+| Adapted from upstream | The Python animation uses the recorded presence of each pedestrian to hide them after arrival. | [`plot.py`](02-python-social-force-simulation/pysocialforce/utils/plot.py) |
+
+The model is based on the social force framework of [Helbing and Molnár (1995)](https://doi.org/10.1103/PhysRevE.51.4282). The group terms draw on the group walking model of [Moussaïd et al. (2010)](https://doi.org/10.1371/journal.pone.0010047). The repository retains the [PySocialForce MIT licence and copyright notice](02-python-social-force-simulation/LICENSE).
